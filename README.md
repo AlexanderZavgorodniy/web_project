@@ -32,4 +32,4 @@ pytest -v
 
 ## Jenkins
 
-`Jenkinsfile` создаёт venv, ставит зависимости и запускает `pytest`.
+`Jenkinsfile` рассчитан на Linux-агент: создаёт venv, ставит зависимости и запускает `pytest`.

@@ -4,20 +4,15 @@ pipeline {
     options {
         timestamps()
         disableConcurrentBuilds()
+        skipDefaultCheckout(false)
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Setup Python') {
             steps {
-                bat '''
-                    python -m venv venv
-                    call venv\\Scripts\\activate.bat
+                sh '''
+                    python3 -m venv venv
+                    . venv/bin/activate
                     python -m pip install --upgrade pip
                     pip install -r requirements.txt
                 '''
@@ -26,15 +21,15 @@ pipeline {
 
         stage('Test') {
             steps {
-                bat '''
-                    call venv\\Scripts\\activate.bat
-                    if not exist reports mkdir reports
+                sh '''
+                    . venv/bin/activate
+                    mkdir -p reports
                     pytest -v --junitxml=reports/junit.xml
                 '''
             }
             post {
                 always {
-                    junit allowEmptyResults: true, testResults: 'reports/junit.xml'
+                    archiveArtifacts artifacts: 'reports/junit.xml', allowEmptyArchive: true
                 }
             }
         }
@@ -42,7 +37,7 @@ pipeline {
 
     post {
         always {
-            cleanWs()
+            deleteDir()
         }
     }
 }
